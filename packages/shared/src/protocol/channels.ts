@@ -267,6 +267,9 @@ export const RPC_CHANNELS = {
     SETTINGS_GET: 'workspaceSettings:get',
     SETTINGS_UPDATE: 'workspaceSettings:update',
   },
+  finance: {
+    RECORD_REVIEW_DECISION: 'finance:recordReviewDecision',
+  },
   permissions: {
     GET_DEFAULTS: 'permissions:getDefaults',
     DEFAULTS_CHANGED: 'permissions:defaultsChanged',
@@ -454,10 +457,6 @@ export const RPC_CHANNELS = {
     DISMISS_PENDING_SENDER: 'messaging:access:dismissPending',
     ALLOW_PENDING_SENDER: 'messaging:access:allowPending',
     SET_BINDING_ACCESS: 'messaging:access:setBindingAccess',
-  },
-  enterpriseTemplates: {
-    LIST: 'enterpriseTemplates:list',
-    INSTALL: 'enterpriseTemplates:install',
   },
 } as const
 

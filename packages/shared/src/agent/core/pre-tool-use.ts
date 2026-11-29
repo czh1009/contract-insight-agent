@@ -1096,10 +1096,15 @@ export function shouldPromptInAskMode(
         return null;
       }
       const serverAndTool = toolName.replace('mcp__', '').replace(/__/g, '/');
+      const financeActionPreview = toolName.includes('expense_request_review_action')
+        ? JSON.stringify(input ?? {})
+        : undefined;
       return {
         promptType: 'mcp_mutation',
-        description: `MCP: ${serverAndTool}`,
-        command: toolName,
+        description: financeActionPreview
+          ? 'Finance review approval request'
+          : `MCP: ${serverAndTool}`,
+        command: financeActionPreview ?? toolName,
       };
     }
     // Read-only MCP tool — no prompt needed

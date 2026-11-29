@@ -4,8 +4,6 @@
  * Validates a skill's SKILL.md file for correct format and required fields.
  * Resolves skills from all three tiers: project > workspace > global.
  *
- * Optionally validates AGL (Agent Guidance Language) structure when `agl: true`.
- *
  * The handler resolves the session's workingDirectory on demand from the
  * persisted session.jsonl header — no construction-time propagation needed.
  * If resolution fails, project-tier skills are silently skipped with a warning.
@@ -25,8 +23,6 @@ import {
 
 export interface SkillValidateArgs {
   skillSlug: string;
-  agl?: boolean;
-  strict?: boolean;
 }
 
 /**
@@ -74,7 +70,7 @@ export async function handleSkillValidate(
   ctx: SessionToolContext,
   args: SkillValidateArgs
 ): Promise<ToolResult> {
-  const { skillSlug, agl, strict } = args;
+  const { skillSlug } = args;
 
   // Validate slug format first
   const slugResult = validateSlug(skillSlug);
@@ -121,40 +117,6 @@ export async function handleSkillValidate(
   const tierInfo = `Validated from ${resolved.tier} tier: ${resolved.path}`;
   const formatted = formatValidationResult(result);
 
-  // Optional AGL validation
-  let aglSection = '';
-  let aglValid = true;
-  if (agl && result.valid) {
-    try {
-      const { validateAgl } = await import('@craft-agent/shared/agl');
-      const aglResult = validateAgl(content, { strict });
-      const aglLines: string[] = [];
-
-      aglLines.push(`\nAGL Validation (${aglResult.language === 'zh' ? 'Chinese' : aglResult.language === 'en' ? 'English' : 'Mixed'} sections):`);
-
-      if (aglResult.valid) {
-        aglLines.push('✓ AGL structure valid');
-      } else {
-        aglLines.push('✗ AGL structure invalid');
-        aglValid = false;
-        for (const err of aglResult.errors) {
-          aglLines.push(`  - ${err.message}`);
-        }
-      }
-
-      if (aglResult.warnings.length > 0) {
-        aglLines.push('\nAGL Warnings:');
-        for (const warn of aglResult.warnings) {
-          aglLines.push(`  - ${warn.message}`);
-        }
-      }
-
-      aglSection = '\n\n' + aglLines.join('\n');
-    } catch (e) {
-      aglSection = `\n\nAGL Validation: skipped (${e instanceof Error ? e.message : 'import error'})`;
-    }
-  }
-
   // If workingDirectory couldn't be resolved, warn that project tier was skipped
   const warnings: string[] = [];
   if (!workingDirectory) {
@@ -163,7 +125,7 @@ export async function handleSkillValidate(
   const warningText = warnings.length > 0 ? '\n\n' + warnings.join('\n') : '';
 
   return {
-    content: [{ type: 'text', text: `${tierInfo}\n\n${formatted}${aglSection}${warningText}` }],
-    isError: !result.valid || (agl === true && !aglValid),
+    content: [{ type: 'text', text: `${tierInfo}\n\n${formatted}${warningText}` }],
+    isError: !result.valid, // warnings don't make it an error
   };
 }

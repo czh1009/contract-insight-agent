@@ -36,6 +36,14 @@ export interface BuildConfig {
  */
 export const BUN_VERSION = 'bun-v1.3.9';
 
+export const FINANCE_FIXTURE_FILE_NAMES = [
+  'claims.json',
+  'invoices.json',
+  'contracts.json',
+  'pos.json',
+  'travels.json',
+] as const;
+
 /**
  * uv version to bundle with the app.
  * Update this when upgrading uv. Check latest at: https://github.com/astral-sh/uv/releases
@@ -503,6 +511,41 @@ export function copySessionServer(config: BuildConfig): void {
 }
 
 /**
+ * Copy finance-expense fixtures into the packaged session server resources.
+ * The HTTP/fixture connectors resolve these files through
+ * CRAFT_EXPENSE_FIXTURES_DIR, which the Electron main process sets at startup.
+ */
+export function copyFinanceFixtures(config: BuildConfig): void {
+  const { rootDir, electronDir } = config;
+
+  const fixturesSource = join(
+    rootDir,
+    'packages',
+    'session-tools-core',
+    'src',
+    'domains',
+    'finance-expense',
+    'fixtures',
+  );
+  const fixturesDest = join(electronDir, 'resources', 'session-mcp-server', 'fixtures');
+
+  const missingSourceFiles = FINANCE_FIXTURE_FILE_NAMES.filter(
+    fileName => !existsSync(join(fixturesSource, fileName)),
+  );
+  if (missingSourceFiles.length > 0) {
+    throw new Error(
+      `Finance fixtures missing at ${fixturesSource}: ${missingSourceFiles.join(', ')}`,
+    );
+  }
+
+  console.log('Copying finance-expense fixtures...');
+  mkdirSync(fixturesDest, { recursive: true });
+  for (const fileName of FINANCE_FIXTURE_FILE_NAMES) {
+    copyFileSync(join(fixturesSource, fileName), join(fixturesDest, fileName));
+  }
+}
+
+/**
  * Map our Platform type to koffi's directory naming convention.
  * koffi uses: darwin_arm64, darwin_x64, linux_x64, win32_x64, etc.
  */
@@ -646,6 +689,16 @@ export function verifyMcpServersExist(config: BuildConfig): void {
   }
   if (!existsSync(piPath)) {
     console.warn(`Warning: Pi agent server not found at ${piPath}. Pi SDK sessions will not work.`);
+  }
+
+  const fixturesPath = join(electronDir, 'resources', 'session-mcp-server', 'fixtures');
+  const missingFixtures = FINANCE_FIXTURE_FILE_NAMES.filter(
+    fileName => !existsSync(join(fixturesPath, fileName)),
+  );
+  if (missingFixtures.length > 0) {
+    throw new Error(
+      `Finance fixtures not packaged at ${fixturesPath}: ${missingFixtures.join(', ')}`,
+    );
   }
 }
 

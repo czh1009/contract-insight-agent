@@ -39,8 +39,24 @@ import { handleSetSessionStatus } from './handlers/set-session-status.ts';
 import { handleGetSessionInfo } from './handlers/get-session-info.ts';
 import { handleListSessions } from './handlers/list-sessions.ts';
 import { handleListBackgroundTasks } from './handlers/list-background-tasks.ts';
+import { handleCreateTask } from './handlers/create-task.ts';
+import { handleArchiveSession } from './handlers/archive-session.ts';
 import { handleSendAgentMessage } from './handlers/send-agent-message.ts';
 import { handleListMessagingChannels, handleUnbindMessagingChannel } from './handlers/messaging.ts';
+import {
+  handleExpenseQueryClaim,
+  handleExpenseQueryInvoice,
+  handleExpenseQueryContract,
+  handleExpenseQueryPurchaseOrder,
+  handleExpenseQueryTravel,
+  handleExpenseCheckClaim,
+  handleExpenseGetReviewTrace,
+  handleExpenseRequestReviewAction,
+  handleExpenseLookupPolicy,
+  handleExpenseFindSimilarCases,
+  handleExpenseReviewTrace,
+} from './handlers/finance/index.ts';
+import { SUPPORTED_CHECK_NAMES } from './domains/finance-expense/rules/index.ts';
 
 // ============================================================
 // Canonical Zod Schemas
@@ -58,8 +74,6 @@ export const ConfigValidateSchema = z.object({
 
 export const SkillValidateSchema = z.object({
   skillSlug: z.string().describe('The slug of the skill to validate'),
-  agl: z.boolean().optional().describe('Also validate AGL (Agent Guidance Language) structure: checks for three required sections (Problem Overview, Required Tools, Step-by-Step Instructions). Accepts both Chinese and English titles.'),
-  strict: z.boolean().optional().describe('Enable strict validation mode. When used with agl: warns about missing acceptance criteria and other best practices.'),
 });
 
 export const MermaidValidateSchema = z.object({
@@ -196,6 +210,23 @@ export const GetSessionInfoSchema = z.object({
   sessionId: z.string().optional().describe('Session ID to query. Omit to get info about the current session.'),
 });
 
+export const ArchiveSessionSchema = z.object({
+  sessionId: z.string().describe('Session ID to archive or unarchive. Required — you cannot archive your own session.'),
+  archived: z.boolean().optional().describe('true to archive (default), false to unarchive.'),
+});
+
+export const CreateTaskSchema = z.object({
+  title: z.string().describe('Short task title shown on the board (also drives the slug)'),
+  description: z.string().describe('What the task should accomplish — becomes the task goal and the initial node prompt'),
+  acceptanceCriteria: z.string().optional().describe('Freeform rubric the final result is verified against'),
+  sources: z.array(z.string()).optional().describe('Source slugs to enable on the task sessions'),
+  skills: z.array(z.string()).optional().describe('Skill slugs applied to dispatched task prompts'),
+  llmConnection: z.string().optional().describe('LLM connection slug serving the model'),
+  model: z.string().optional().describe('Model ID for the task sessions (workspace default when omitted)'),
+  workingDirectory: z.string().optional().describe('Working directory for the task sessions'),
+  projectId: z.string().optional().describe("Project ID to bind the task to (defaults to the invoking session's project)"),
+});
+
 export const ListSessionsSchema = z.object({
   status: z.string().optional().describe('Filter by status'),
   label: z.string().optional().describe('Filter by label'),
@@ -225,6 +256,109 @@ export const ListMessagingChannelsSchema = z.object({
 
 export const UnbindMessagingChannelSchema = z.object({
   platform: z.enum(['telegram', 'whatsapp']).optional().describe('Platform to unbind. If omitted, unbinds all.'),
+});
+
+const expenseQueryCommonShape = {
+  employeeId: z.string().optional().describe('Filter by employee id. Applies to claims and travel records.'),
+  projectId: z.string().optional().describe('Filter by project id.'),
+  dateFrom: z.string().optional().describe('Inclusive ISO8601 lower bound on the document date.'),
+  dateTo: z.string().optional().describe('Inclusive ISO8601 upper bound on the document date.'),
+  limit: z.number().int().min(1).max(100).optional().describe('Maximum records per page. Defaults to 20.'),
+  cursor: z.string().optional().describe('Cursor returned as nextCursor by a previous call.'),
+};
+
+export const ExpenseQueryClaimSchema = z.object({
+  claimId: z.string().optional().describe('Exact claim id.'),
+  ...expenseQueryCommonShape,
+});
+
+export const ExpenseQueryInvoiceSchema = z.object({
+  invoiceNo: z.string().optional().describe('Exact invoice number.'),
+  ...expenseQueryCommonShape,
+});
+
+export const ExpenseQueryContractSchema = z.object({
+  contractId: z.string().optional().describe('Exact contract id.'),
+  ...expenseQueryCommonShape,
+});
+
+export const ExpenseQueryPurchaseOrderSchema = z.object({
+  poId: z.string().optional().describe('Exact purchase order id.'),
+  ...expenseQueryCommonShape,
+});
+
+export const ExpenseQueryTravelSchema = z.object({
+  travelId: z.string().optional().describe('Exact travel record id.'),
+  ...expenseQueryCommonShape,
+});
+
+export const ExpenseCheckClaimSchema = z.object({
+  claimId: z.string().describe('Exact claim id to check.'),
+  checks: z
+    .array(z.enum(SUPPORTED_CHECK_NAMES))
+    .optional()
+    .describe('Checks to run. Omit to run every supported check.'),
+});
+
+export const ExpenseGetReviewTraceSchema = z.object({
+  reviewId: z.string().describe('Exact review id returned by expense_check_claim.'),
+});
+
+export const ExpenseReviewTraceSchema = z.object({
+  reviewId: z.string().describe('Exact review id returned by expense_check_claim.'),
+});
+
+export const ExpenseRequestReviewActionSchema = z.object({
+  claimId: z.string().describe('Exact claim id.'),
+  action: z
+    .enum([
+      'request_supplement',
+      'escalate_high_risk',
+      'submit_or_return_claim',
+      'modify_project_attribution',
+    ])
+    .describe('Requested action. It needs human approval.'),
+  anomalyType: z
+    .enum(['duplicate', 'split', 'fake_invoice', 'over_budget', 'cross_project'])
+    .describe('Anomaly type reported by the review.'),
+  evidenceRefs: z.array(z.string()).min(1).describe('Evidence references that support the request.'),
+  suggestedAction: z.string().describe('Suggested next action for the human reviewer.'),
+  impactAmount: z.object({
+    amount_minor: z.number().int().describe('Impact amount in minor currency units.'),
+    currency: z.string().describe('ISO4217 currency code.'),
+  }),
+  impactProject: z.string().describe('Project affected by the request.'),
+  note: z.string().optional().describe('Optional note for the reviewer.'),
+});
+
+export const ExpenseLookupPolicySchema = z.object({
+  query: z
+    .string()
+    .min(1)
+    .describe('Policy search query, such as "住宿 标准" or "发票 税号".'),
+  limit: z
+    .number()
+    .int()
+    .min(1)
+    .max(20)
+    .optional()
+    .describe('Maximum policy clauses to return. Defaults to 5.'),
+});
+
+export const ExpenseFindSimilarCasesSchema = z.object({
+  anomalyType: z
+    .enum(['duplicate', 'split', 'fake_invoice', 'over_budget', 'cross_project'])
+    .describe('Anomaly type used to filter historical cases.'),
+  documentKeys: z
+    .record(z.string(), z.string().min(1))
+    .describe('Document keys to match, such as { "claim_id": "CLM-0002" }.'),
+  limit: z
+    .number()
+    .int()
+    .min(1)
+    .max(20)
+    .optional()
+    .describe('Maximum cases to return. Defaults to 5.'),
 });
 
 // ============================================================
@@ -265,17 +399,7 @@ Checks:
 - SKILL.md exists and is readable
 - YAML frontmatter is valid with required fields (name, description)
 - Content is non-empty after frontmatter
-- Icon format if present (svg/png/jpg)
-
-Optional AGL validation (pass agl: true):
-- Checks for three required top-level sections
-- Chinese titles: 问题概述, 所需工具与资源, 分步骤指令
-- English titles: Problem Overview, Required Tools and Resources, Step-by-Step Instructions
-- Validates step structure and detects duplicate sections
-
-Strict mode (pass strict: true with agl: true):
-- Warns about missing acceptance criteria
-- Reports additional best-practice suggestions`,
+- Icon format if present (svg/png/jpg)`,
 
   mermaid_validate: `Validate Mermaid diagram syntax before outputting.
 
@@ -479,6 +603,17 @@ Omit sessionId to target the current session.
 
 IMPORTANT: never move a task into a closed status (such as "done" or "cancelled") yourself — closing a task is the user's decision, made on the board. You may prepare and hand off work by setting an open status like "needs-review"; the user reviews and closes it. Closed-status calls are rejected.`,
 
+  archive_session: `Archive or unarchive another session in this workspace by ID.
+
+Archiving removes a session from the active list and unread counts — it does NOT delete it (pass archived=false to restore). Use it to tidy up finished or superseded sessions.
+Requires an explicit sessionId and cannot target your own session. Use list_sessions / get_session_info to find the target session's ID.`,
+
+  create_task: `Create a Craft Agents Task on the kanban board — writes tasks/<slug>/task.yaml and creates its orchestrator session. CREATION ONLY: the task lands in "todo" and is NOT run; starting it is the user's (or an automation's) decision.
+
+Provide title + description (the description becomes the task goal and the initial node prompt). Optional: acceptanceCriteria (verification rubric), sources / skills (workspace slugs), llmConnection + model, workingDirectory, projectId. When projectId is omitted, the task inherits the invoking session's project.
+
+Returns { slug, orchestratorSessionId, taskLabelId, warnings } — unknown source/skill slugs are reported as warnings, not errors. Use it when the user asks to capture or queue work as a task; to execute work right now, use the current session or spawn_session instead.`,
+
   get_session_info: `Get metadata about the current session or a specific session by ID.
 
 Returns labels, status, name, permission mode, projectId (if the session is bound to a project), workingDirectory, and other details.
@@ -514,6 +649,66 @@ Shows which external chat apps are connected and can send/receive messages.`,
 
   unbind_messaging_channel: `Disconnect a messaging channel from the current session.
 Messages will no longer be forwarded between the chat app and this session.`,
+
+  expense_query_claim: `Read-only query for expense claims from the finance fixture connector.
+
+Returns claim records with a source_ref block (source_id, retrieved_at, source_timestamp, identity_key, retrieval_status).
+This tool never submits, modifies, or deletes a claim.`,
+
+  expense_query_invoice: `Read-only query for invoices from the finance fixture connector.
+
+Returns invoice records with a source_ref block.
+This tool never submits, modifies, or deletes an invoice.`,
+
+  expense_query_contract: `Read-only query for contracts from the finance fixture connector.
+
+Returns contract records with a source_ref block.
+This tool never submits, modifies, or deletes a contract.`,
+
+  expense_query_po: `Read-only query for purchase orders from the finance fixture connector.
+
+Returns purchase order records with a source_ref block.
+This tool never submits, modifies, or deletes a purchase order.`,
+
+  expense_query_travel: `Read-only query for travel records from the finance fixture connector.
+
+Returns travel records with a source_ref block.
+This tool never submits, modifies, or deletes a travel record.`,
+
+  expense_check_claim: `Run deterministic consistency checks on one expense claim.
+
+Reads the claim and its related invoice, contract, purchase order and travel records, then returns one result per check.
+Each result is pass, fail, or insufficient_evidence. A fail result always includes at least one evidence reference.
+The tool writes a review trace and returns its review_id.
+This tool only reports findings. It never submits, modifies, or deletes a claim.`,
+
+  expense_get_review_trace: `Read one review trace by review id.
+
+Returns the input snapshot, tool calls, check results, conclusion, approval requests and decisions.
+This tool is read-only. It never changes a trace.`,
+
+  expense_review_trace: `Run the read-only reviewer against an existing review trace.
+
+Returns approve, reject, or need_more_evidence and writes the reviewer result into the trace.
+It only writes the local review trace. It never changes business data or approval decisions.`,
+
+  expense_request_review_action: `Record an approval request for a high-risk review finding.
+
+This tool needs human approval. It only writes one approval request with status pending.
+It never writes a decision, never submits a claim, and never changes business data.
+Run expense_check_claim first so a review trace exists.`,
+
+  expense_lookup_policy: `Look up expense policy clauses by keyword.
+
+Returns synthetic policy clauses with clause_id, version, effective period and text.
+Expired clauses are downweighted, not silently dropped.
+This tool is read-only and never changes business data.`,
+
+  expense_find_similar_cases: `Find historical review cases with the same anomaly type.
+
+Ranks cases by how many document keys match, then by the most recent case id.
+Returns each case with its evidence and human conclusion.
+This tool is read-only and never changes business data.`,
 } as const;
 
 // ============================================================
@@ -582,6 +777,8 @@ export const SESSION_TOOL_DEFS: SessionToolDef[] = [
   // Session self-management tools (registry — use context callbacks to reach SessionManager)
   { name: 'set_session_labels', description: TOOL_DESCRIPTIONS.set_session_labels, inputSchema: SetSessionLabelsSchema, executionMode: 'registry', safeMode: 'block', handler: handleSetSessionLabels },
   { name: 'set_session_status', description: TOOL_DESCRIPTIONS.set_session_status, inputSchema: SetSessionStatusSchema, executionMode: 'registry', safeMode: 'block', handler: handleSetSessionStatus },
+  { name: 'archive_session', description: TOOL_DESCRIPTIONS.archive_session, inputSchema: ArchiveSessionSchema, executionMode: 'registry', safeMode: 'block', handler: handleArchiveSession },
+  { name: 'create_task', description: TOOL_DESCRIPTIONS.create_task, inputSchema: CreateTaskSchema, executionMode: 'registry', safeMode: 'block', handler: handleCreateTask },
   { name: 'get_session_info', description: TOOL_DESCRIPTIONS.get_session_info, inputSchema: GetSessionInfoSchema, executionMode: 'registry', safeMode: 'allow', readOnly: true, handler: handleGetSessionInfo },
   { name: 'list_sessions', description: TOOL_DESCRIPTIONS.list_sessions, inputSchema: ListSessionsSchema, executionMode: 'registry', safeMode: 'allow', readOnly: true, handler: handleListSessions },
   { name: 'list_background_tasks', description: TOOL_DESCRIPTIONS.list_background_tasks, inputSchema: ListBackgroundTasksSchema, executionMode: 'registry', safeMode: 'allow', readOnly: true, handler: handleListBackgroundTasks },
@@ -590,6 +787,17 @@ export const SESSION_TOOL_DEFS: SessionToolDef[] = [
   // Messaging gateway tools
   { name: 'list_messaging_channels', description: TOOL_DESCRIPTIONS.list_messaging_channels, inputSchema: ListMessagingChannelsSchema, executionMode: 'registry', safeMode: 'allow', readOnly: true, handler: handleListMessagingChannels },
   { name: 'unbind_messaging_channel', description: TOOL_DESCRIPTIONS.unbind_messaging_channel, inputSchema: UnbindMessagingChannelSchema, executionMode: 'registry', safeMode: 'block', handler: handleUnbindMessagingChannel },
+  { name: 'expense_query_claim', description: TOOL_DESCRIPTIONS.expense_query_claim, inputSchema: ExpenseQueryClaimSchema, executionMode: 'registry', safeMode: 'allow', readOnly: true, handler: handleExpenseQueryClaim },
+  { name: 'expense_query_invoice', description: TOOL_DESCRIPTIONS.expense_query_invoice, inputSchema: ExpenseQueryInvoiceSchema, executionMode: 'registry', safeMode: 'allow', readOnly: true, handler: handleExpenseQueryInvoice },
+  { name: 'expense_query_contract', description: TOOL_DESCRIPTIONS.expense_query_contract, inputSchema: ExpenseQueryContractSchema, executionMode: 'registry', safeMode: 'allow', readOnly: true, handler: handleExpenseQueryContract },
+  { name: 'expense_query_po', description: TOOL_DESCRIPTIONS.expense_query_po, inputSchema: ExpenseQueryPurchaseOrderSchema, executionMode: 'registry', safeMode: 'allow', readOnly: true, handler: handleExpenseQueryPurchaseOrder },
+  { name: 'expense_query_travel', description: TOOL_DESCRIPTIONS.expense_query_travel, inputSchema: ExpenseQueryTravelSchema, executionMode: 'registry', safeMode: 'allow', readOnly: true, handler: handleExpenseQueryTravel },
+  { name: 'expense_check_claim', description: TOOL_DESCRIPTIONS.expense_check_claim, inputSchema: ExpenseCheckClaimSchema, executionMode: 'registry', safeMode: 'allow', readOnly: true, handler: handleExpenseCheckClaim },
+  { name: 'expense_get_review_trace', description: TOOL_DESCRIPTIONS.expense_get_review_trace, inputSchema: ExpenseGetReviewTraceSchema, executionMode: 'registry', safeMode: 'allow', readOnly: true, handler: handleExpenseGetReviewTrace },
+  { name: 'expense_review_trace', description: TOOL_DESCRIPTIONS.expense_review_trace, inputSchema: ExpenseReviewTraceSchema, executionMode: 'registry', safeMode: 'allow', handler: handleExpenseReviewTrace },
+  { name: 'expense_request_review_action', description: TOOL_DESCRIPTIONS.expense_request_review_action, inputSchema: ExpenseRequestReviewActionSchema, executionMode: 'registry', safeMode: 'block', handler: handleExpenseRequestReviewAction },
+  { name: 'expense_lookup_policy', description: TOOL_DESCRIPTIONS.expense_lookup_policy, inputSchema: ExpenseLookupPolicySchema, executionMode: 'registry', safeMode: 'allow', readOnly: true, handler: handleExpenseLookupPolicy },
+  { name: 'expense_find_similar_cases', description: TOOL_DESCRIPTIONS.expense_find_similar_cases, inputSchema: ExpenseFindSimilarCasesSchema, executionMode: 'registry', safeMode: 'allow', readOnly: true, handler: handleExpenseFindSimilarCases },
 ];
 
 export interface SessionToolFilterOptions {

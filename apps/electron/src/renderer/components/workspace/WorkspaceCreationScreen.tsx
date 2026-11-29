@@ -66,27 +66,11 @@ export function WorkspaceCreationScreen({
     }
   }, [isCreating, onClose])
 
-  const handleCreateWorkspace = useCallback(async (folderPath: string, name: string, remoteServer?: { url: string; token: string; remoteWorkspaceId: string }, templateId?: string) => {
+  const handleCreateWorkspace = useCallback(async (folderPath: string, name: string, remoteServer?: { url: string; token: string; remoteWorkspaceId: string }) => {
     setIsCreating(true)
     try {
-      // If a template is selected, install it (which creates the workspace)
-      if (templateId) {
-        const result = await window.electronAPI.installEnterpriseTemplate(templateId, folderPath, name)
-        if (!result.success) {
-          throw new Error(result.error || 'Template installation failed')
-        }
-        // Load the workspace that was just created
-        const workspaces = await window.electronAPI.getWorkspaces()
-        const workspace = workspaces.find(w => w.rootPath === result.workspaceRoot)
-        if (workspace) {
-          onWorkspaceCreated(workspace)
-        } else {
-          throw new Error('Workspace created but not found in workspace list')
-        }
-      } else {
-        const workspace = await window.electronAPI.createWorkspace(folderPath, name, remoteServer)
-        onWorkspaceCreated(workspace)
-      }
+      const workspace = await window.electronAPI.createWorkspace(folderPath, name, remoteServer)
+      onWorkspaceCreated(workspace)
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Unknown error'
       toast.error(t('toast.failedToCreateWorkspace'), {

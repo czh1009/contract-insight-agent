@@ -43,3 +43,13 @@ jobs:
 
       - name: Run validation suite
         run: bun run validate:ci
+
+      - name: Run finance benchmark gate
+        run: cd packages/session-tools-core && bun run eval:finance
+
+      - name: Upload finance benchmark report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: finance-benchmark-report
+          path: packages/session-tools-core/eval-report.json

@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react"
 import { useTranslation } from "react-i18next"
-import { ArrowLeft, FileText, CheckCircle } from "lucide-react"
+import { ArrowLeft } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { slugify } from "@/lib/slugify"
 import { Input } from "../ui/input"
@@ -12,21 +12,9 @@ import { ServerDirectoryBrowser } from "@/components/ServerDirectoryBrowser"
 
 type LocationOption = 'default' | 'custom'
 
-interface EnterpriseTemplate {
-  id: string
-  name: string
-  description: string
-  version: string
-  category: string
-  agentProfile: string
-  skillCount: number
-  taskCount: number
-  requiredSources: string[]
-}
-
 interface AddWorkspaceStep_CreateNewProps {
   onBack: () => void
-  onCreate: (folderPath: string, name: string, remoteServer?: { url: string; token: string; remoteWorkspaceId: string }, templateId?: string) => Promise<void>
+  onCreate: (folderPath: string, name: string) => Promise<void>
   isCreating: boolean
 }
 
@@ -34,7 +22,6 @@ interface AddWorkspaceStep_CreateNewProps {
  * AddWorkspaceStep_CreateNew - Create a new workspace
  *
  * Fields:
- * - Enterprise template (optional, with graceful degradation)
  * - Workspace name (required)
  * - Location: Default (~/.craft-agent/workspaces/) or Custom
  */
@@ -51,41 +38,9 @@ export function AddWorkspaceStep_CreateNew({
   const [error, setError] = useState<string | null>(null)
   const [isValidating, setIsValidating] = useState(false)
 
-  // Enterprise template state
-  const [templates, setTemplates] = useState<EnterpriseTemplate[]>([])
-  const [selectedTemplateId, setSelectedTemplateId] = useState<string | undefined>(undefined)
-  const [templatesLoading, setTemplatesLoading] = useState(true)
-
   // Get home directory on mount
   useEffect(() => {
     window.electronAPI.getHomeDir().then(setHomeDir)
-  }, [])
-
-  // Load enterprise templates on mount (graceful degradation)
-  useEffect(() => {
-    let cancelled = false
-    setTemplatesLoading(true)
-
-    window.electronAPI.listEnterpriseTemplates()
-      .then((result) => {
-        if (!cancelled) {
-          setTemplates(result ?? [])
-        }
-      })
-      .catch(() => {
-        // Templates not available (old server, missing resources, etc.)
-        // Silently degrade — user can still create blank workspace
-        if (!cancelled) {
-          setTemplates([])
-        }
-      })
-      .finally(() => {
-        if (!cancelled) {
-          setTemplatesLoading(false)
-        }
-      })
-
-    return () => { cancelled = true }
   }, [])
 
   const slug = slugify(name)
@@ -138,8 +93,8 @@ export function AddWorkspaceStep_CreateNew({
 
   const handleCreate = useCallback(async () => {
     if (!name.trim() || !finalPath || error) return
-    await onCreate(finalPath, name.trim(), undefined, selectedTemplateId)
-  }, [name, finalPath, error, selectedTemplateId, onCreate])
+    await onCreate(finalPath, name.trim())
+  }, [name, finalPath, error, onCreate])
 
   const canCreate = name.trim() && finalPath && !error && !isValidating && !isCreating
 
@@ -165,91 +120,6 @@ export function AddWorkspaceStep_CreateNew({
       />
 
       <div className="mt-6 w-full space-y-6">
-        {/* Enterprise template selection (only shown when templates are available) */}
-        {!templatesLoading && templates.length > 0 && (
-          <div className="space-y-3">
-            <label className="block text-sm font-medium text-foreground mb-2.5">
-              {t("workspace.templateLabel")}
-            </label>
-
-            {/* Blank workspace option */}
-            <button
-              onClick={() => setSelectedTemplateId(undefined)}
-              disabled={isCreating}
-              className={cn(
-                "w-full flex items-center gap-3 p-3 rounded-lg border transition-all text-left",
-                selectedTemplateId === undefined
-                  ? "border-primary bg-primary/5"
-                  : "border-border hover:border-primary/50 hover:bg-foreground-5",
-                isCreating && "opacity-50 cursor-not-allowed"
-              )}
-            >
-              <div className={cn(
-                "flex items-center justify-center w-8 h-8 rounded-md",
-                selectedTemplateId === undefined ? "bg-primary/10" : "bg-muted"
-              )}>
-                {selectedTemplateId === undefined ? (
-                  <CheckCircle className="h-4 w-4 text-primary" />
-                ) : (
-                  <div className="w-4 h-4 rounded-full border-2 border-muted-foreground/30" />
-                )}
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium text-foreground">{t("workspace.blankWorkspace")}</p>
-                <p className="text-xs text-muted-foreground">{t("workspace.blankWorkspaceDesc")}</p>
-              </div>
-            </button>
-
-            {/* Template options */}
-            {templates.map((template) => (
-              <button
-                key={template.id}
-                onClick={() => setSelectedTemplateId(template.id)}
-                disabled={isCreating}
-                className={cn(
-                  "w-full flex items-center gap-3 p-3 rounded-lg border transition-all text-left",
-                  selectedTemplateId === template.id
-                    ? "border-primary bg-primary/5"
-                    : "border-border hover:border-primary/50 hover:bg-foreground-5",
-                  isCreating && "opacity-50 cursor-not-allowed"
-                )}
-              >
-                <div className={cn(
-                  "flex items-center justify-center w-8 h-8 rounded-md",
-                  selectedTemplateId === template.id ? "bg-primary/10" : "bg-muted"
-                )}>
-                  {selectedTemplateId === template.id ? (
-                    <CheckCircle className="h-4 w-4 text-primary" />
-                  ) : (
-                    <FileText className="h-4 w-4 text-muted-foreground" />
-                  )}
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-foreground">{template.name}</p>
-                  <p className="text-xs text-muted-foreground line-clamp-1">{template.description}</p>
-                  <div className="flex items-center gap-2 mt-1">
-                    {template.skillCount > 0 && (
-                      <span className="text-[10px] text-muted-foreground bg-muted px-1.5 py-0.5 rounded">
-                        {template.skillCount} {t("workspace.skillsCount")}
-                      </span>
-                    )}
-                    {template.taskCount > 0 && (
-                      <span className="text-[10px] text-muted-foreground bg-muted px-1.5 py-0.5 rounded">
-                        {template.taskCount} {t("workspace.tasksCount")}
-                      </span>
-                    )}
-                    {template.requiredSources.length > 0 && (
-                      <span className="text-[10px] text-amber-600 bg-amber-50 dark:bg-amber-950 px-1.5 py-0.5 rounded">
-                        {t("workspace.requiresSources")}
-                      </span>
-                    )}
-                  </div>
-                </div>
-              </button>
-            ))}
-          </div>
-        )}
-
         {/* Workspace name */}
         <div className="space-y-2">
           <label className="block text-sm font-medium text-foreground mb-2.5">

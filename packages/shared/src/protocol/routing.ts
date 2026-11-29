@@ -196,9 +196,6 @@ export const LOCAL_ONLY_CHANNELS = new Set<string>([
   // debug — local debug logging
   RPC_CHANNELS.debug.LOG,
 
-  // enterpriseTemplates — template discovery reads from app-bundled resources
-  RPC_CHANNELS.enterpriseTemplates.LIST,
-
   // onboarding — local auth setup flow
   RPC_CHANNELS.onboarding.GET_AUTH_STATE,
   RPC_CHANNELS.onboarding.VALIDATE_MCP,
@@ -476,9 +473,6 @@ export const REMOTE_ELIGIBLE_CHANNELS = new Set<string>([
   RPC_CHANNELS.messaging.DISMISS_PENDING_SENDER,
   RPC_CHANNELS.messaging.ALLOW_PENDING_SENDER,
   RPC_CHANNELS.messaging.SET_BINDING_ACCESS,
-
-  // enterpriseTemplates — installation runs on the workspace server
-  RPC_CHANNELS.enterpriseTemplates.INSTALL,
 ])
 
 // ---------------------------------------------------------------------------

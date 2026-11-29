@@ -69,10 +69,6 @@ export const CHANNEL_MAP = {
   getServerWorkspaces: invoke(RPC_CHANNELS.server.GET_WORKSPACES),
   createServerWorkspace: invoke(RPC_CHANNELS.server.CREATE_WORKSPACE),
 
-  // Enterprise templates
-  listEnterpriseTemplates: invoke(RPC_CHANNELS.enterpriseTemplates.LIST),
-  installEnterpriseTemplate: invoke(RPC_CHANNELS.enterpriseTemplates.INSTALL),
-
   // Window management
   getWindowWorkspace: invoke(RPC_CHANNELS.window.GET_WORKSPACE),
   getWindowMode: invoke(RPC_CHANNELS.window.GET_MODE),
@@ -190,6 +186,9 @@ export const CHANNEL_MAP = {
   // Workspace Settings
   getWorkspaceSettings: invoke(RPC_CHANNELS.workspace.SETTINGS_GET),
   updateWorkspaceSetting: invoke(RPC_CHANNELS.workspace.SETTINGS_UPDATE),
+
+  // Finance review decisions
+  recordFinanceReviewDecision: invoke(RPC_CHANNELS.finance.RECORD_REVIEW_DECISION),
 
   // Folder dialog
   openFolderDialog: invoke(RPC_CHANNELS.dialog.OPEN_FOLDER),

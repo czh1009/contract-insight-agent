@@ -1,0 +1,171 @@
+[
+  {
+    "invoice_no": "INV-0001",
+    "issuer_tax_id": "TAX-SUP-001",
+    "buyer_tax_id": "TAX-BUY-001",
+    "amount": {
+      "amount_minor": 88000,
+      "currency": "CNY",
+      "tax_included": true,
+      "tax_amount_minor": 4981
+    },
+    "issued_at": "2026-03-05T16:00:00+08:00",
+    "item_summary": "差旅住宿费"
+  },
+  {
+    "invoice_no": "INV-0002",
+    "issuer_tax_id": "TAX-SUP-002",
+    "buyer_tax_id": "TAX-BUY-001",
+    "amount": {
+      "amount_minor": 40000,
+      "currency": "CNY",
+      "tax_included": true,
+      "tax_amount_minor": 2264
+    },
+    "issued_at": "2026-03-06T10:00:00+08:00",
+    "item_summary": "会议场地费"
+  },
+  {
+    "invoice_no": "INV-0003",
+    "issuer_tax_id": "TAX-SUP-003",
+    "buyer_tax_id": "TAX-BUY-001",
+    "amount": {
+      "amount_minor": 56000,
+      "currency": "CNY",
+      "tax_included": true,
+      "tax_amount_minor": 3172
+    },
+    "issued_at": "2026-03-12T09:30:00+08:00",
+    "item_summary": "技术服务费"
+  },
+  {
+    "invoice_no": "INV-0004",
+    "issuer_tax_id": "TAX-SUP-004",
+    "buyer_tax_id": "TAX-BUY-001",
+    "amount": {
+      "amount_minor": 200000,
+      "currency": "CNY",
+      "tax_included": true,
+      "tax_amount_minor": 11321
+    },
+    "issued_at": "2026-03-18T08:00:00+08:00",
+    "item_summary": "国内机票"
+  },
+  {
+    "invoice_no": "INV-0005",
+    "issuer_tax_id": "TAX-SUP-005",
+    "buyer_tax_id": "TAX-BUY-001",
+    "amount": {
+      "amount_minor": 120000,
+      "currency": "CNY",
+      "tax_included": true,
+      "tax_amount_minor": 6792
+    },
+    "issued_at": "2026-03-19T12:00:00+08:00",
+    "item_summary": "酒店住宿费"
+  },
+  {
+    "invoice_no": "INV-0006",
+    "issuer_tax_id": "TAX-SUP-006",
+    "buyer_tax_id": "TAX-BUY-998",
+    "amount": {
+      "amount_minor": 30000,
+      "currency": "CNY",
+      "tax_included": true,
+      "tax_amount_minor": 1698
+    },
+    "issued_at": "2026-03-10T08:00:00+08:00",
+    "item_summary": "咨询服务费"
+  },
+  {
+    "invoice_no": "INV-0007",
+    "issuer_tax_id": "TAX-SUP-007",
+    "buyer_tax_id": "TAX-BUY-001",
+    "amount": {
+      "amount_minor": 45000,
+      "currency": "CNY",
+      "tax_included": true,
+      "tax_amount_minor": 2547
+    },
+    "issued_at": "2026-03-14T09:00:00+08:00",
+    "item_summary": "办公用品"
+  },
+  {
+    "invoice_no": "INV-0008",
+    "issuer_tax_id": "TAX-SUP-008",
+    "buyer_tax_id": "TAX-BUY-001",
+    "amount": {
+      "amount_minor": 48000,
+      "currency": "CNY",
+      "tax_included": true,
+      "tax_amount_minor": 2717
+    },
+    "issued_at": "2026-03-14T15:00:00+08:00",
+    "item_summary": "办公用品"
+  },
+  {
+    "invoice_no": "INV-0009",
+    "issuer_tax_id": "TAX-SUP-009",
+    "buyer_tax_id": "TAX-BUY-001",
+    "amount": {
+      "amount_minor": 150000,
+      "currency": "CNY",
+      "tax_included": true,
+      "tax_amount_minor": 8491
+    },
+    "issued_at": "2026-03-17T09:00:00+08:00",
+    "item_summary": "设备租赁"
+  },
+  {
+    "invoice_no": "INV-0010",
+    "issuer_tax_id": "TAX-SUP-010",
+    "buyer_tax_id": "TAX-BUY-001",
+    "amount": {
+      "amount_minor": 1500000,
+      "currency": "CNY",
+      "tax_included": true,
+      "tax_amount_minor": 84906
+    },
+    "issued_at": "2026-03-17T10:00:00+08:00",
+    "item_summary": "设备采购"
+  },
+  {
+    "invoice_no": "INV-0011",
+    "issuer_tax_id": "TAX-SUP-011",
+    "buyer_tax_id": "TAX-BUY-997",
+    "amount": {
+      "amount_minor": 36000,
+      "currency": "CNY",
+      "tax_included": true,
+      "tax_amount_minor": 2038
+    },
+    "issued_at": "2026-03-11T08:00:00+08:00",
+    "item_summary": "会议服务"
+  },
+  {
+    "invoice_no": "INV-0012",
+    "issuer_tax_id": "TAX-SUP-012",
+    "buyer_tax_id": "TAX-BUY-001",
+    "amount": {
+      "amount_minor": 210000,
+      "currency": "CNY",
+      "tax_included": true,
+      "tax_amount_minor": 11887
+    },
+    "issued_at": "2026-03-19T08:00:00+08:00",
+    "item_summary": "市场推广"
+  },
+  {
+    "invoice_no": "INV-0013",
+    "issuer_tax_id": "TAX-SUP-013",
+    "buyer_tax_id": "TAX-BUY-001",
+    "amount": {
+      "amount_minor": 90000,
+      "currency": "CNY",
+      "tax_included": true,
+      "tax_amount_minor": 5094
+    },
+    "issued_at": "2026-03-20T08:00:00+08:00",
+    "item_summary": "技术服务"
+  }
+]

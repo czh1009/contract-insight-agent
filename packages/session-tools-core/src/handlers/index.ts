@@ -74,3 +74,30 @@ export { handleListSessions } from './list-sessions.ts';
 export type { ListSessionsArgs } from './list-sessions.ts';
 export { handleListBackgroundTasks } from './list-background-tasks.ts';
 export type { ListBackgroundTasksArgs } from './list-background-tasks.ts';
+export { handleCreateTask } from './create-task.ts';
+export type { CreateTaskArgs } from './create-task.ts';
+export { handleArchiveSession } from './archive-session.ts';
+export type { ArchiveSessionArgs } from './archive-session.ts';
+
+export {
+  handleExpenseQueryClaim,
+  handleExpenseQueryInvoice,
+  handleExpenseQueryContract,
+  handleExpenseQueryPurchaseOrder,
+  handleExpenseQueryTravel,
+  handleExpenseCheckClaim,
+  handleExpenseGetReviewTrace,
+  handleExpenseRequestReviewAction,
+  handleExpenseRecordReviewDecision,
+} from './finance/index.ts';
+export type {
+  ExpenseQueryClaimArgs,
+  ExpenseQueryInvoiceArgs,
+  ExpenseQueryContractArgs,
+  ExpenseQueryPurchaseOrderArgs,
+  ExpenseQueryTravelArgs,
+  ExpenseCheckClaimArgs,
+  ExpenseGetReviewTraceArgs,
+  ExpenseRequestReviewActionArgs,
+  ExpenseRecordReviewDecisionArgs,
+} from './finance/index.ts';

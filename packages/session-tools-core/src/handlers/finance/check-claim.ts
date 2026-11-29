@@ -1,0 +1,125 @@
+import { createHash } from 'node:crypto';
+import type { SessionToolContext } from '../../context.ts';
+import type { ToolResult } from '../../types.ts';
+import { errorResponse } from '../../response.ts';
+import { createExpenseFixtureConnectors } from '../../domains/finance-expense/connectors/index.ts';
+import { loadClaimReviewInput, runChecks, SUPPORTED_CHECK_NAMES } from '../../domains/finance-expense/review/verdict.ts';
+import type { SupportedCheckName } from '../../domains/finance-expense/review/verdict.ts';
+import { buildReviewId, writeReviewTrace } from '../../domains/finance-expense/review/store.ts';
+import type { ReviewTrace } from '../../domains/finance-expense/review/trace.ts';
+
+export interface ExpenseCheckClaimArgs {
+  claimId: string;
+  checks?: string[];
+}
+
+function isExpenseCheckClaimArgs(args: unknown): args is ExpenseCheckClaimArgs {
+  if (typeof args !== 'object' || args === null) {
+    return false;
+  }
+  const candidate = args as Record<string, unknown>;
+  if (typeof candidate.claimId !== 'string' || candidate.claimId.length === 0) {
+    return false;
+  }
+  if (candidate.checks === undefined) {
+    return true;
+  }
+  if (!Array.isArray(candidate.checks)) {
+    return false;
+  }
+  return candidate.checks.every(
+    checkName =>
+      typeof checkName === 'string' &&
+      (SUPPORTED_CHECK_NAMES as readonly string[]).includes(checkName),
+  );
+}
+
+function digestArguments(args: unknown): string {
+  return createHash('sha256').update(JSON.stringify(args)).digest('hex');
+}
+
+export async function handleExpenseCheckClaim(
+  ctx: SessionToolContext,
+  args: ExpenseCheckClaimArgs,
+): Promise<ToolResult> {
+  if (!isExpenseCheckClaimArgs(args)) {
+    return errorResponse(
+      `INVALID_ARGUMENT: claimId must be a non-empty string; checks must be a subset of ${SUPPORTED_CHECK_NAMES.join(', ')}`,
+    );
+  }
+
+  const connectors = createExpenseFixtureConnectors({
+    readTextFile: filePath => ctx.fs.readFile(filePath),
+    readCurrentTime: () => new Date(),
+  });
+
+  const ruleInput = await loadClaimReviewInput(args.claimId, connectors);
+  if (!ruleInput) {
+    return errorResponse(`NOT_FOUND: claim ${args.claimId} is not present in fixtures`);
+  }
+
+  const startedAt = new Date().toISOString();
+  const checkOutput = runChecks(
+    ruleInput,
+    args.checks as SupportedCheckName[] | undefined,
+    () => new Date(startedAt),
+  );
+  const reviewId = buildReviewId(checkOutput.claimId, startedAt);
+  const failedCheckNames = checkOutput.results
+    .filter(checkResult => checkResult.status === 'fail')
+    .map(checkResult => checkResult.check);
+  const insufficientCheckNames = checkOutput.results
+    .filter(checkResult => checkResult.status === 'insufficient_evidence')
+    .map(checkResult => checkResult.check);
+
+  const reviewTrace: ReviewTrace = {
+    review_id: reviewId,
+    claim_id: checkOutput.claimId,
+    started_at: startedAt,
+    finished_at: new Date().toISOString(),
+    input_snapshot: {
+      claim: ruleInput.claim,
+      invoices: ruleInput.invoices,
+      contract: ruleInput.contract,
+      po: ruleInput.purchaseOrder,
+      travel: ruleInput.travel,
+    },
+    tool_calls: [
+      {
+        name: 'expense_check_claim',
+        at: startedAt,
+        args_digest: digestArguments(args),
+        result_status: checkOutput.overall,
+      },
+    ],
+    checks: checkOutput.results,
+    conclusion: {
+      overall: checkOutput.overall,
+      anomaly_candidates: failedCheckNames,
+      supplement_suggestions: insufficientCheckNames.map(
+        checkName => `collect evidence for ${checkName}`,
+      ),
+    },
+    approval_requests: [],
+    decisions: [],
+  };
+  const traceWritten = writeReviewTrace(ctx, reviewTrace);
+
+  return {
+    content: [
+      {
+        type: 'text',
+        text: `Ran ${checkOutput.results.length} check(s) for claim ${checkOutput.claimId}. overall=${checkOutput.overall}. review_id=${reviewId}`,
+      },
+    ],
+    structuredContent: {
+      claimId: checkOutput.claimId,
+      results: checkOutput.results,
+      overall: checkOutput.overall,
+      generated_at: checkOutput.generated_at,
+      review_id: reviewId,
+      trace_status: traceWritten ? 'written' : 'unavailable',
+    },
+    isError: false,
+  };
+}

@@ -40,7 +40,9 @@ export function buildDarwinSandboxProfile(
   sessionDir: string,
   options?: FilesystemIsolationOptions,
 ): string {
-  const escapedRoot = escapeSandboxPath(resolve(sessionDir));
+  // Darwin sandbox profiles use POSIX paths; do not let a Windows host rewrite them.
+  const normalizedSessionDir = sessionDir.startsWith('/') ? sessionDir : resolve(sessionDir);
+  const escapedRoot = escapeSandboxPath(normalizedSessionDir);
   const profileParts = [
     '(version 1)',
     '(deny default)',

@@ -68,6 +68,8 @@ import { ChatInputZone, type StructuredInputState, type StructuredResponse, type
 import type { RichTextInputHandle } from "@/components/ui/rich-text-input"
 import { useBackgroundTasks } from "@/hooks/useBackgroundTasks"
 import { useTurnCardExpansion } from "@/hooks/useTurnCardExpansion"
+import { findFinanceApprovals } from "./input/structured/finance-approval"
+import { FinanceDecisionCard } from "./input/structured/FinanceDecisionCard"
 import { useNavigation } from "@/contexts/NavigationContext"
 import { useAppShellContext } from "@/context/AppShellContext"
 import { navigate, routes } from "@/lib/navigate"
@@ -1696,6 +1698,7 @@ export const ChatDisplay = React.forwardRef<ChatDisplayHandle, ChatDisplayProps>
 
                     // Assistant turns - render with TurnCard (buffered streaming)
                     const assistantUiKey = getAssistantTurnUiKey(turn, index)
+                    const financeApprovals = findFinanceApprovals(turn.activities)
                     return (
                       <div
                         key={turnKey}
@@ -1886,6 +1889,17 @@ export const ChatDisplay = React.forwardRef<ChatDisplayHandle, ChatDisplayProps>
                           }
                         }}
                       />
+                      {session.workspaceId && financeApprovals.map(approval => (
+                        approval.claimId ? (
+                          <FinanceDecisionCard
+                            key={approval.requestId}
+                            workspaceId={session.workspaceId}
+                            claimId={approval.claimId}
+                            requestId={approval.requestId}
+                            reviewId={approval.reviewId}
+                          />
+                        ) : null
+                      ))}
                       </div>
                     )
                   })}

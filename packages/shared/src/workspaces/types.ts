@@ -13,7 +13,6 @@
 
 import type { PermissionMode } from '../agent/mode-manager.ts';
 import type { ThinkingLevel } from '../agent/thinking-levels.ts';
-import type { InstalledEnterpriseTemplate } from '../enterprise/types.ts';
 
 /**
  * Local MCP server configuration
@@ -57,13 +56,6 @@ export interface WorkspaceConfig {
    * Resolution order: ENV (CRAFT_LOCAL_MCP_ENABLED) > workspace config > default (true)
    */
   localMcpServers?: LocalMcpConfig;
-
-  /**
-   * Enterprise template metadata.
-   * Present only when the workspace was created from an enterprise template.
-   * Old workspaces without this field behave unchanged.
-   */
-  enterprise?: InstalledEnterpriseTemplate;
 
   createdAt: number;
   updatedAt: number;

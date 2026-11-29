@@ -134,9 +134,21 @@ export type {
   SendAgentMessageResult,
   ResolvedLabelsResult,
   ResolvedStatusResult,
+  CreateTaskInput,
+  CreateTaskResult,
 } from './context.ts';
 
 export { createNodeFileSystem } from './context.ts';
+
+export {
+  installFinanceSkill,
+  FINANCE_SKILL_SLUG,
+} from './domains/finance-expense/cli/install-skill.ts';
+export type {
+  InstallFinanceSkillOptions,
+  InstallFinanceSkillResult,
+  InstallFinanceSkillStatus,
+} from './domains/finance-expense/cli/install-skill.ts';
 
 // Handlers
 export {
@@ -167,6 +179,10 @@ export {
   handleRenderTemplate,
   // Send Developer Feedback
   handleSendDeveloperFeedback,
+  // Finance Review
+  handleExpenseCheckClaim,
+  handleExpenseRequestReviewAction,
+  handleExpenseRecordReviewDecision,
 } from './handlers/index.ts';
 
 export type {
@@ -185,6 +201,9 @@ export type {
   ScriptSandboxArgs,
   RenderTemplateArgs,
   SendDeveloperFeedbackArgs,
+  ExpenseCheckClaimArgs,
+  ExpenseRequestReviewActionArgs,
+  ExpenseRecordReviewDecisionArgs,
 } from './handlers/index.ts';
 
 // Tool definitions — single source of truth

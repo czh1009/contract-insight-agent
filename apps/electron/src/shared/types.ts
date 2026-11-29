@@ -294,25 +294,6 @@ export interface ElectronAPI {
   getServerWorkspaces(): Promise<WorkspaceInfo[]>
   createServerWorkspace(name: string): Promise<WorkspaceInfo>
 
-  // Enterprise templates
-  listEnterpriseTemplates(): Promise<Array<{
-    id: string
-    name: string
-    description: string
-    version: string
-    category: string
-    agentProfile: string
-    skillCount: number
-    taskCount: number
-    requiredSources: string[]
-  }>>
-  installEnterpriseTemplate(templateId: string, workspaceRoot: string, workspaceName: string): Promise<{
-    success: boolean
-    workspaceRoot?: string
-    error?: string
-    details?: string[]
-  }>
-
   testRemoteConnection(url: string, token: string): Promise<{
     ok: boolean
     error?: string
@@ -470,6 +451,16 @@ export interface ElectronAPI {
   // Workspace Settings (per-workspace configuration)
   getWorkspaceSettings(workspaceId: string): Promise<WorkspaceSettings | null>
   updateWorkspaceSetting<K extends keyof WorkspaceSettings>(workspaceId: string, key: K, value: WorkspaceSettings[K]): Promise<void>
+
+  // Finance review decisions
+  recordFinanceReviewDecision(workspaceId: string, input: {
+    claimId: string
+    requestId: string
+    decision: 'approved' | 'denied'
+    decidedBy: string
+    decidedAt?: string
+    note?: string
+  }): Promise<Record<string, unknown> | null>
 
   // Folder dialog
   openFolderDialog(): Promise<string | null>

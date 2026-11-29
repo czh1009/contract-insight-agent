@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import type { PermissionRequest as PermissionRequestType } from '../../../../../shared/types'
 import type { PermissionResponse } from './types'
+import { parseFinanceApprovalCommand } from './finance-approval'
 
 interface PermissionRequestProps {
   request: PermissionRequestType
@@ -24,6 +25,7 @@ interface PermissionRequestProps {
  */
 export function PermissionRequest({ request, onResponse, unstyled = false }: PermissionRequestProps) {
   const { t } = useTranslation()
+  const financePreview = parseFinanceApprovalCommand(request.toolName, request.command)
 
   const handleAllow = () => {
     onResponse({ type: 'permission', allowed: true, alwaysAllow: false })
@@ -61,8 +63,66 @@ export function PermissionRequest({ request, onResponse, unstyled = false }: Per
           </div>
         </div>
 
+        {/* Finance review approval summary */}
+        {financePreview && (
+          <div className="rounded-md border border-info/30 bg-background/60 p-3 text-xs space-y-1">
+            <div className="font-medium text-foreground">Finance review approval</div>
+            {financePreview.claimId && (
+              <div>
+                <span className="text-muted-foreground">Claim: </span>
+                {financePreview.claimId}
+              </div>
+            )}
+            {financePreview.anomalyType && (
+              <div>
+                <span className="text-muted-foreground">Anomaly: </span>
+                {financePreview.anomalyType}
+              </div>
+            )}
+            {financePreview.action && (
+              <div>
+                <span className="text-muted-foreground">Requested action: </span>
+                {financePreview.action}
+              </div>
+            )}
+            {financePreview.impactAmount && (
+              <div>
+                <span className="text-muted-foreground">Impact amount: </span>
+                {financePreview.impactAmount}
+              </div>
+            )}
+            {financePreview.impactProject && (
+              <div>
+                <span className="text-muted-foreground">Impact project: </span>
+                {financePreview.impactProject}
+              </div>
+            )}
+            {financePreview.evidenceCount !== undefined && (
+              <div>
+                <span className="text-muted-foreground">Evidence refs: </span>
+                {financePreview.evidenceCount}
+              </div>
+            )}
+            {financePreview.suggestedAction && (
+              <div>
+                <span className="text-muted-foreground">Suggested: </span>
+                {financePreview.suggestedAction}
+              </div>
+            )}
+            {financePreview.note && (
+              <div>
+                <span className="text-muted-foreground">Note: </span>
+                {financePreview.note}
+              </div>
+            )}
+            <div className="pt-1 text-[10px] text-muted-foreground">
+              This approval only records a suggestion. It never submits, pays, or changes a claim.
+            </div>
+          </div>
+        )}
+
         {/* Command preview */}
-        {request.command && (
+        {request.command && !financePreview && (
           <div className="bg-foreground/5 rounded-md p-3 font-mono text-xs text-foreground/90 whitespace-pre-wrap break-all max-h-24 overflow-y-auto">
             {request.command}
           </div>

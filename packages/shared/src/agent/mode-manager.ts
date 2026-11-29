@@ -196,14 +196,7 @@ function isPathWithinDirectory(targetPath: string, baseDir: string): boolean {
     return false;
   }
 
-  // If the base directory does not exist yet, there are no symlinks to resolve;
-  // the lexical containment check above is authoritative. (Plans/data folders
-  // are created lazily, so this case is common for the first write.)
-  if (!existsSync(resolvedBase)) {
-    return true;
-  }
-
-  const realBase = realpathSync.native(resolvedBase);
+  const realBase = existsSync(resolvedBase) ? realpathSync.native(resolvedBase) : resolvedBase;
 
   if (existsSync(resolvedTarget)) {
     const realTarget = realpathSync.native(resolvedTarget);
@@ -1618,7 +1611,7 @@ export function extractBashWriteTarget(command: string): string | null {
   // Pattern 2: shell -c/-lc with inner redirect (Codex pattern, unquoted paths)
   // Match: /bin/zsh -lc "... > /path/to/file ..." or bash -c '... > /path ...'
   const shellExecMatch = command.match(
-    /(?:\/bin\/)?(?:zsh|bash|sh)\s+(?:-\w+\s+)*["'].*?>\s*([^\s'"]+)/
+    /(?:\/bin\/)?(?:zsh|bash|sh)\s+(?:-\w+\s+)*["'].*?>\s*([^\s'"\\]+)/
   );
   if (shellExecMatch?.[1] && shellExecMatch[1] !== '/dev/null') {
     return shellExecMatch[1];
@@ -2107,11 +2100,17 @@ function getBlockReasonWithConfig(toolName: string, config: ToolCheckConfig): st
  * errorResponse() in packages/session-tools-core/src/response.ts for the
  * full explanation of the OpenAI Responses API limitation.
  *
+ * Must NOT set `continue: false`: since Claude CLI 2.1.212 (SDK 0.3.220)
+ * that halts the entire turn before the model sees the reason, so it can
+ * never react (e.g. suggest a mode switch or submit a plan). With
+ * `continue: true`, `decision: 'block'` feeds the reason back to the
+ * model as a tool error and the turn continues.
+ *
  * @param reason - The reason for blocking (from shouldAllowToolInMode)
  */
 export function blockWithReason(reason: string) {
   return {
-    continue: false,
+    continue: true,
     decision: 'block' as const,
     reason: `[ERROR] ${reason}`,
   };
