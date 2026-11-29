@@ -1,0 +1,15 @@
+[
+  {
+    "travel_id": "TR-0001",
+    "employee_id": "EMP-1001",
+    "project_id": "PRJ-ALPHA",
+    "destination": "上海",
+    "departed_at": "2026-03-17T08:00:00+08:00",
+    "returned_at": "2026-03-20T20:00:00+08:00",
+    "amount": {
+      "amount_minor": 320000,
+      "currency": "CNY",
+      "tax_included": true
+    }
+  }
+]

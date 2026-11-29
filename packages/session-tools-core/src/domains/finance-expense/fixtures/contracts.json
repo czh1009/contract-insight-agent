@@ -1,0 +1,74 @@
+[
+  {
+    "contract_id": "CT-0001",
+    "supplier_id": "SUP-001",
+    "project_id": "PRJ-ALPHA",
+    "amount": {
+      "amount_minor": 3000000,
+      "currency": "CNY",
+      "tax_included": true
+    },
+    "effective_from": "2026-01-01T00:00:00+08:00",
+    "effective_to": "2026-12-31T23:59:59+08:00"
+  },
+  {
+    "contract_id": "CT-0002",
+    "supplier_id": "SUP-010",
+    "project_id": "PRJ-ALPHA",
+    "amount": {
+      "amount_minor": 5000000,
+      "currency": "CNY",
+      "tax_included": true
+    },
+    "effective_from": "2026-01-01T00:00:00+08:00",
+    "effective_to": "2026-12-31T23:59:59+08:00"
+  },
+  {
+    "contract_id": "CT-0003",
+    "supplier_id": "SUP-011",
+    "project_id": "PRJ-BETA",
+    "amount": {
+      "amount_minor": 4000000,
+      "currency": "CNY",
+      "tax_included": true
+    },
+    "effective_from": "2026-01-01T00:00:00+08:00",
+    "effective_to": "2026-12-31T23:59:59+08:00"
+  },
+  {
+    "contract_id": "CT-0004",
+    "supplier_id": "SUP-012",
+    "project_id": "PRJ-DELTA",
+    "amount": {
+      "amount_minor": 3000000,
+      "currency": "CNY",
+      "tax_included": true
+    },
+    "effective_from": "2026-01-01T00:00:00+08:00",
+    "effective_to": "2026-12-31T23:59:59+08:00"
+  },
+  {
+    "contract_id": "CT-0005",
+    "supplier_id": "SUP-013",
+    "project_id": "PRJ-GAMMA",
+    "amount": {
+      "amount_minor": 2000000,
+      "currency": "CNY",
+      "tax_included": true
+    },
+    "effective_from": "2026-01-01T00:00:00+08:00",
+    "effective_to": "2026-12-31T23:59:59+08:00"
+  },
+  {
+    "contract_id": "CT-0006",
+    "supplier_id": "SUP-014",
+    "project_id": "PRJ-DELTA",
+    "amount": {
+      "amount_minor": 1000000,
+      "currency": "CNY",
+      "tax_included": true
+    },
+    "effective_from": "2026-01-01T00:00:00+08:00",
+    "effective_to": "2026-12-31T23:59:59+08:00"
+  }
+]

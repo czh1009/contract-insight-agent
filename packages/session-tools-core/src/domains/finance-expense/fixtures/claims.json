@@ -1,0 +1,300 @@
+[
+  {
+    "claim_id": "CLM-0001",
+    "employee_id": "EMP-1001",
+    "project_id": "PRJ-ALPHA",
+    "cost_center": "CC-RD-01",
+    "amount": {
+      "amount_minor": 128000,
+      "currency": "CNY",
+      "tax_included": true,
+      "tax_amount_minor": 7253
+    },
+    "submitted_at": "2026-03-10T09:30:00+08:00",
+    "expense_date": "2026-03-05T14:00:00+08:00",
+    "invoice_nos": ["INV-0001", "INV-0002"],
+    "contract_id": "CT-0001",
+    "po_id": "PO-0001",
+    "approval_chain": [
+      {
+        "level": 1,
+        "approver_id": "EMP-2001",
+        "approved_at": "2026-03-10T15:00:00+08:00"
+      },
+      {
+        "level": 2,
+        "approver_id": "EMP-3001",
+        "approved_at": "2026-03-11T10:00:00+08:00"
+      }
+    ]
+  },
+  {
+    "claim_id": "CLM-0002",
+    "employee_id": "EMP-1002",
+    "project_id": "PRJ-BETA",
+    "cost_center": "CC-MKT-02",
+    "amount": {
+      "amount_minor": 56000,
+      "currency": "CNY",
+      "tax_included": true,
+      "tax_amount_minor": 3172
+    },
+    "submitted_at": "2026-03-13T11:00:00+08:00",
+    "expense_date": "2026-03-12T10:00:00+08:00",
+    "invoice_nos": ["INV-0003"],
+    "po_id": "PO-0002",
+    "approval_chain": [
+      {
+        "level": 1,
+        "approver_id": "EMP-2002",
+        "approved_at": "2026-03-13T16:00:00+08:00"
+      }
+    ]
+  },
+  {
+    "claim_id": "CLM-0003",
+    "employee_id": "EMP-1001",
+    "project_id": "PRJ-ALPHA",
+    "cost_center": "CC-RD-01",
+    "amount": {
+      "amount_minor": 320000,
+      "currency": "CNY",
+      "tax_included": true,
+      "tax_amount_minor": 18113
+    },
+    "submitted_at": "2026-03-21T09:00:00+08:00",
+    "expense_date": "2026-03-18T09:00:00+08:00",
+    "invoice_nos": ["INV-0004", "INV-0005"],
+    "travel_id": "TR-0001",
+    "approval_chain": [
+      {
+        "level": 1,
+        "approver_id": "EMP-2001",
+        "approved_at": "2026-03-21T14:00:00+08:00"
+      },
+      {
+        "level": 2,
+        "approver_id": "EMP-3001",
+        "approved_at": "2026-03-22T10:00:00+08:00"
+      }
+    ]
+  },
+  {
+    "claim_id": "CLM-0004",
+    "employee_id": "EMP-1003",
+    "project_id": "PRJ-GAMMA",
+    "cost_center": "CC-OPS-03",
+    "amount": {
+      "amount_minor": 56000,
+      "currency": "CNY",
+      "tax_included": true,
+      "tax_amount_minor": 3172
+    },
+    "submitted_at": "2026-03-14T10:00:00+08:00",
+    "expense_date": "2026-03-13T09:00:00+08:00",
+    "invoice_nos": ["INV-0003"],
+    "contract_id": "CT-0005",
+    "approval_chain": [
+      {
+        "level": 1,
+        "approver_id": "EMP-2003",
+        "approved_at": "2026-03-14T15:00:00+08:00"
+      }
+    ]
+  },
+  {
+    "claim_id": "CLM-0005",
+    "employee_id": "EMP-1004",
+    "project_id": "PRJ-DELTA",
+    "cost_center": "CC-DELTA-04",
+    "amount": {
+      "amount_minor": 45000,
+      "currency": "CNY",
+      "tax_included": true,
+      "tax_amount_minor": 2547
+    },
+    "submitted_at": "2026-03-16T10:00:00+08:00",
+    "expense_date": "2026-03-15T10:00:00+08:00",
+    "invoice_nos": ["INV-0007"],
+    "contract_id": "CT-0006",
+    "approval_chain": [
+      {
+        "level": 1,
+        "approver_id": "EMP-2004",
+        "approved_at": "2026-03-16T15:00:00+08:00"
+      }
+    ]
+  },
+  {
+    "claim_id": "CLM-0006",
+    "employee_id": "EMP-1004",
+    "project_id": "PRJ-DELTA",
+    "cost_center": "CC-DELTA-04",
+    "amount": {
+      "amount_minor": 48000,
+      "currency": "CNY",
+      "tax_included": true,
+      "tax_amount_minor": 2717
+    },
+    "submitted_at": "2026-03-16T11:00:00+08:00",
+    "expense_date": "2026-03-15T14:00:00+08:00",
+    "invoice_nos": ["INV-0008"],
+    "approval_chain": [
+      {
+        "level": 1,
+        "approver_id": "EMP-2004",
+        "approved_at": "2026-03-16T16:00:00+08:00"
+      }
+    ]
+  },
+  {
+    "claim_id": "CLM-0007",
+    "employee_id": "EMP-1005",
+    "project_id": "PRJ-BETA",
+    "cost_center": "CC-MKT-02",
+    "amount": {
+      "amount_minor": 150000,
+      "currency": "CNY",
+      "tax_included": true,
+      "tax_amount_minor": 8491
+    },
+    "submitted_at": "2026-03-19T10:00:00+08:00",
+    "expense_date": "2026-03-18T09:00:00+08:00",
+    "invoice_nos": ["INV-0009"],
+    "contract_id": "CT-0002",
+    "approval_chain": [
+      {
+        "level": 1,
+        "approver_id": "EMP-2002",
+        "approved_at": "2026-03-19T15:00:00+08:00"
+      },
+      {
+        "level": 2,
+        "approver_id": "EMP-3002",
+        "approved_at": "2026-03-20T10:00:00+08:00"
+      }
+    ]
+  },
+  {
+    "claim_id": "CLM-0008",
+    "employee_id": "EMP-1001",
+    "project_id": "PRJ-ALPHA",
+    "cost_center": "CC-RD-01",
+    "amount": {
+      "amount_minor": 1500000,
+      "currency": "CNY",
+      "tax_included": true,
+      "tax_amount_minor": 84906
+    },
+    "submitted_at": "2026-03-18T10:00:00+08:00",
+    "expense_date": "2026-03-17T09:00:00+08:00",
+    "invoice_nos": ["INV-0010"],
+    "approval_chain": [
+      {
+        "level": 1,
+        "approver_id": "EMP-2001",
+        "approved_at": "2026-03-18T15:00:00+08:00"
+      },
+      {
+        "level": 2,
+        "approver_id": "EMP-3001",
+        "approved_at": "2026-03-19T10:00:00+08:00"
+      }
+    ]
+  },
+  {
+    "claim_id": "CLM-0009",
+    "employee_id": "EMP-1006",
+    "project_id": "PRJ-EPSILON",
+    "cost_center": "CC-EPS-05",
+    "amount": {
+      "amount_minor": 30000,
+      "currency": "CNY",
+      "tax_included": true,
+      "tax_amount_minor": 1698
+    },
+    "submitted_at": "2026-03-11T10:00:00+08:00",
+    "expense_date": "2026-03-10T09:00:00+08:00",
+    "invoice_nos": ["INV-0006"],
+    "approval_chain": [
+      {
+        "level": 1,
+        "approver_id": "EMP-2005",
+        "approved_at": "2026-03-11T15:00:00+08:00"
+      }
+    ]
+  },
+  {
+    "claim_id": "CLM-0010",
+    "employee_id": "EMP-1007",
+    "project_id": "PRJ-ZETA",
+    "cost_center": "CC-ZETA-06",
+    "amount": {
+      "amount_minor": 36000,
+      "currency": "CNY",
+      "tax_included": true,
+      "tax_amount_minor": 2038
+    },
+    "submitted_at": "2026-03-12T10:00:00+08:00",
+    "expense_date": "2026-03-11T09:00:00+08:00",
+    "invoice_nos": ["INV-0011"],
+    "approval_chain": [
+      {
+        "level": 1,
+        "approver_id": "EMP-2006",
+        "approved_at": "2026-03-12T15:00:00+08:00"
+      }
+    ]
+  },
+  {
+    "claim_id": "CLM-0011",
+    "employee_id": "EMP-1008",
+    "project_id": "PRJ-GAMMA",
+    "cost_center": "CC-OPS-03",
+    "amount": {
+      "amount_minor": 210000,
+      "currency": "CNY",
+      "tax_included": true,
+      "tax_amount_minor": 11887
+    },
+    "submitted_at": "2026-03-20T10:00:00+08:00",
+    "expense_date": "2026-03-19T09:00:00+08:00",
+    "invoice_nos": ["INV-0012"],
+    "contract_id": "CT-0003",
+    "approval_chain": [
+      {
+        "level": 1,
+        "approver_id": "EMP-2003",
+        "approved_at": "2026-03-20T15:00:00+08:00"
+      },
+      {
+        "level": 2,
+        "approver_id": "EMP-3003",
+        "approved_at": "2026-03-21T10:00:00+08:00"
+      }
+    ]
+  },
+  {
+    "claim_id": "CLM-0012",
+    "employee_id": "EMP-1009",
+    "project_id": "PRJ-EPSILON",
+    "cost_center": "CC-EPS-05",
+    "amount": {
+      "amount_minor": 90000,
+      "currency": "CNY",
+      "tax_included": true,
+      "tax_amount_minor": 5094
+    },
+    "submitted_at": "2026-03-21T10:00:00+08:00",
+    "expense_date": "2026-03-20T09:00:00+08:00",
+    "invoice_nos": ["INV-0013"],
+    "contract_id": "CT-0004",
+    "approval_chain": [
+      {
+        "level": 1,
+        "approver_id": "EMP-2005",
+        "approved_at": "2026-03-21T15:00:00+08:00"
+      }
+    ]
+  }
+]

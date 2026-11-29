@@ -1,0 +1,10 @@
+{"case_id":"SPL-001","anomaly_type":"split","expected":{"split_order":"fail"},"documents":{"claimIds":["CLM-0005","CLM-0006"],"invoiceNos":["INV-0007","INV-0008"]},"rationale":"同员工同项目同日两笔分别为 450 元与 480 元，合计超过拆单阈值"}
+{"case_id":"SPL-002","anomaly_type":"split","expected":{"split_order":"fail"},"documents":{"claimIds":["CLM-0006","CLM-0005"],"invoiceNos":["INV-0008","INV-0007"]},"rationale":"反向引用同一组同日小额报销，仍应判定为拆单"}
+{"case_id":"SPL-003","anomaly_type":"split","expected":{"split_order":"fail"},"documents":{"claimIds":["CLM-0005","CLM-0006"],"invoiceNos":["INV-0007","INV-0008"]},"rationale":"每笔低于单笔阈值但合计达到合计阈值，符合拆单特征"}
+{"case_id":"SPL-004","anomaly_type":"split","expected":{"split_order":"pass"},"documents":{"claimIds":["CLM-0001","CLM-0003"],"invoiceNos":["INV-0001","INV-0002","INV-0004","INV-0005"]},"rationale":"同员工同项目但费用日期不同，属于正常分次报销"}
+{"case_id":"SPL-005","anomaly_type":"split","expected":{"split_order":"pass"},"documents":{"claimIds":["CLM-0005","CLM-0007"],"invoiceNos":["INV-0007","INV-0009"]},"rationale":"员工、项目、日期均不同，不构成拆单"}
+{"case_id":"SPL-006","anomaly_type":"split","expected":{"split_order":"pass"},"documents":{"claimIds":["CLM-0008","CLM-0001"],"invoiceNos":["INV-0010","INV-0001","INV-0002"]},"rationale":"同员工同项目但日期不同，属于合理分摊"}
+{"case_id":"SPL-007","anomaly_type":"split","expected":{"split_order":"insufficient_evidence"},"documents":{"claimIds":["CLM-0005"],"invoiceNos":["INV-0007"]},"rationale":"仅提供单张报销单，无法判断拆单"}
+{"case_id":"SPL-008","anomaly_type":"split","expected":{"split_order":"insufficient_evidence"},"documents":{"claimIds":["CLM-0006"],"invoiceNos":["INV-0008"]},"rationale":"缺少同日关联报销单，证据不足"}
+{"case_id":"SPL-009","anomaly_type":"split","expected":{"split_order":"fail"},"documents":{"claimIds":["CLM-0005","CLM-0006"],"invoiceNos":["INV-0007","INV-0008"]},"rationale":"合计金额刚好超过合计阈值，属于边界拆单"}
+{"case_id":"SPL-010","anomaly_type":"split","expected":{"split_order":"pass"},"documents":{"claimIds":["CLM-0002","CLM-0007"],"invoiceNos":["INV-0003","INV-0009"]},"rationale":"员工、项目与日期均不同，不构成拆单"}

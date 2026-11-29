@@ -1,0 +1,24 @@
+[
+  {
+    "po_id": "PO-0001",
+    "supplier_id": "SUP-001",
+    "project_id": "PRJ-ALPHA",
+    "amount": {
+      "amount_minor": 128000,
+      "currency": "CNY",
+      "tax_included": true
+    },
+    "ordered_at": "2026-03-01T10:00:00+08:00"
+  },
+  {
+    "po_id": "PO-0002",
+    "supplier_id": "SUP-002",
+    "project_id": "PRJ-BETA",
+    "amount": {
+      "amount_minor": 56000,
+      "currency": "CNY",
+      "tax_included": true
+    },
+    "ordered_at": "2026-03-10T10:00:00+08:00"
+  }
+]
