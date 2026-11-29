@@ -248,6 +248,22 @@ export interface FinanceActionPolicy {
 }
 ```
 
+### 3.7 生产数据目录约定
+
+工作区数据根目录固定为 `<workspace>/data/finance/`：
+
+| 目录 | 用途 | 写入规则 |
+| --- | --- | --- |
+| `raw/` | 原始导出文件 | 只读；导入后不改写 |
+| `mappings/` | 字段映射、策略阈值、门禁阈值 | 人工维护；不含密钥 |
+| `reviews/` | 归一化后的 `ReviewTrace` | 仅 handler 写入；原子写 |
+| `audit/` | 审计事件 | 追加写；历史不可修改 |
+
+- 原始导出只读；归一化结果必须可从 `raw/` + `mappings/` 重建。
+- 所有路径必须位于工作区内；拒绝 `..`、绝对路径与符号链接逃逸。
+- 目录与配置样例见 `examples/finance-workspace/`。
+- 密钥只来自环境变量；不得写入四个数据目录，也不得进入 Trace。
+
 ---
 
 ## 4. 批次规划
@@ -851,7 +867,7 @@ export const ExpenseReviewActionSchema = z.object({
 | D3 HTTP 安全加固 | 已完成 | 后续可选 | 2026-11-29 | `HttpConnector` 新增 `allowedHosts`、`allowPrivateNetwork`、`maxRetries`、`retryBaseDelayMilliseconds`、`maxResponseBytes`、`recordSchema`、`onError`；私网拦截、429/5xx 重试、4xx 不重试、错误脱敏；`http-connector.test.ts` 21 pass；包级 239 pass |
 | D4 Electron 打包 fixtures | 已完成 | 后续可选 | 2026-11-29 | `scripts/build/common.ts` 新增 `copyFinanceFixtures` 与 fixture 校验；`scripts/build.ts` 调用；`apps/electron/src/main/index.ts` 注入 `CRAFT_EXPENSE_FIXTURES_DIR`；临时构建模拟 5 个 fixture 复制成功，`inspectExpenseFixtures` available=true，缺文件时构建校验抛错；electron typecheck 通过 |
 | D5 评测门禁 | 已完成 | 后续可选 | 2026-11-29 | 数据集扩到 50 条（每类 10）；`eval/report.ts` + `cli/eval-report.ts` 生成 `eval-report.json`；`eval:finance` 接入 `init.ps1` / `init.sh` 与 `validate.yml`；`eval-report.test.ts` 3 pass；包级 242 pass；报告 `passed=true`、`dataset=synthetic`、`failures=0` |
-| P0 工程基线 | 未开始 | 生产化 | — | 规划 §12.3：版本控制、密钥与目录约定 |
+| P0 工程基线 | 已完成 | 生产化 | 2026-11-29 | git 基线已提交；`.env.example` 仅占位符；规格书 §3.7 目录约定；`examples/finance-workspace` 三类配置样例；JSON 解析通过；无真实 token 模式；`git status` 干净 |
 | P1 真实数据接入 | 未开始 | 生产化 | — | 规划 §12.4：CSV/Excel 导入、字段映射、坏行报告 |
 | P2 审批工作台 | 未开始 | 生产化 | — | 规划 §12.5：待审批列表、Trace 摘要、回执录入 |
 | P3 安全与隔离 | 未开始 | 生产化 | — | 规划 §12.6：路径校验、提示注入、脱敏、最小权限 |
