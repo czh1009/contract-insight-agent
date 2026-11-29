@@ -868,8 +868,9 @@ export const ExpenseReviewActionSchema = z.object({
 3. **不做向量检索/LLM Judge**：A05 用关键词与规则检索，A10 用确定性对照。
 4. **不做多租户行级隔离**：沿用基座文件级 Workspace 隔离。
 5. **不做生产指标**：所有指标只对合成集有意义。
-6. **审批回执仅本地回填**：B7 已实现 `decisions` 写入（approved/denied），C5c 审批卡片仅只读展示、不产生回执；无业务系统回写，入口为人侧 handler/CLI。不得据此声称审批闭环或逐笔审批已实现。`Allow All` 模式无人工审批，不作为审批能力证据。
+6. **审批回执仅本地回填**：B7 已实现 `decisions` 写入（approved/denied）；D1 已把审批卡接到 `finance:recordReviewDecision`，但仍无真实身份校验、无审批工作台、无业务系统回写。不得据此声称企业审批闭环已实现。`Allow All` 模式无人工审批，不作为审批能力证据。
 7. **不生成简历 Bullet / 面试题**：仍不在本轮范围。
+8. **不可直接生产上线**：当前为 `Prototype`，真实数据接入、审批工作台、安全隔离、真实标注集、安装包与试点均未完成；生产化路线见规划 §12 P0–P6。
 
 ---
 
