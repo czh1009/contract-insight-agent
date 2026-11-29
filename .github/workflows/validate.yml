@@ -22,14 +22,14 @@ jobs:
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
         with:
-          bun-version: "1.3.10"
+          bun-version: "1.4.4"
 
       - name: Install uv
         uses: astral-sh/setup-uv@v5
 
       - name: Reject Windows-illegal filenames
         run: |
-          BAD=$(git ls-files | grep -E '[<>:"|?*]' || true)
+          BAD=$(git -c core.quotepath=false ls-files | grep -E '[<>:"|?*]' || true)
           if [ -n "$BAD" ]; then
             echo "::error::Files with characters illegal on Windows:"
             echo "$BAD"

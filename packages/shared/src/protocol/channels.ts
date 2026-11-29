@@ -17,6 +17,10 @@ export const RPC_CHANNELS = {
     STATUS_CHANGED: 'server:statusChanged',
     HOME_DIR: 'server:homeDir',
   },
+  enterpriseTemplates: {
+    LIST: 'enterpriseTemplates:list',
+    INSTALL: 'enterpriseTemplates:install',
+  },
   sessions: {
     GET: 'sessions:get',
     GET_UNREAD_SUMMARY: 'sessions:getUnreadSummary',
